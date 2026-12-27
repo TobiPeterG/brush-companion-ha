@@ -57,7 +57,7 @@ SESSION_SCHEMA = vol.Schema(
         vol.Optional("brushhead_serial"): vol.Any(None, cv.string),
         vol.Optional("brushhead_type"): vol.Any(None, cv.string),
         vol.Optional("brushhead_usage"): vol.Any(None, vol.Coerce(int)),
-        vol.Optional("ignored"): vol.boolean,
+        vol.Optional("ignored"): cv.boolean,
     }
 )
 
@@ -86,7 +86,7 @@ BATTERY_SCHEMA = vol.Schema(
     {
         vol.Required("level"): vol.Coerce(int),
         vol.Optional("at"): vol.Any(None, cv.string, vol.Coerce(float)),
-        vol.Optional("charging", default=False): vol.boolean,
+        vol.Optional("charging", default=False): cv.boolean,
     }
 )
 
