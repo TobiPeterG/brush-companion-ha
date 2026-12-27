@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import secrets
 from typing import Any
 
@@ -52,9 +53,14 @@ class BrushCompanionConfigFlow(ConfigFlow, domain=DOMAIN):
                     ATTR_PAIR_TOKEN: self._token,
                 },
             )
+        link = self._pair_link
+        # Home Assistant renders the step description as Markdown and allows
+        # its <ha-qr-code> element there, so the QR code is part of the
+        # description and needs no extra step.
+        qr = f'<ha-qr-code data="{html.escape(link, quote=True)}" scale="5"></ha-qr-code>'
         return self.async_show_form(
             step_id="pair",
-            description_placeholders={"pair_link": self._pair_link, "token": self._token},
+            description_placeholders={"pair_link": link, "token": self._token, "qr": qr},
         )
 
     @staticmethod

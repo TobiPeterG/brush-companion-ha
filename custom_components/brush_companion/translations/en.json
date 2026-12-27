@@ -10,7 +10,7 @@
       },
       "pair": {
         "title": "Pair the app",
-        "description": "Open Brush Companion on the phone -> Settings -> Home Assistant -> Scan QR code and scan the code below, or paste this link:\n\n{pair_link}\n\nOnly this brush's data can be read and written with this link. Keep it private."
+        "description": "Open Brush Companion on the phone -> Settings -> Home Assistant -> Scan QR code and scan the code below, or paste this link:\n\n{qr}\n\nLink: {pair_link}\n\nOnly this brush's data can be read and written with this link. Keep it private."
       }
     },
     "abort": {
