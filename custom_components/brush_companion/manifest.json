@@ -10,7 +10,10 @@
   ],
   "documentation": "https://github.com/TobiPeterG/brush-companion-ha",
   "iot_class": "local_push",
+  "issue_tracker": "https://github.com/TobiPeterG/brush-companion-ha/issues",
   "requirements": [],
-  "version": "0.2.0",
-  "issue_tracker": "https://github.com/TobiPeterG/brush-companion-ha/issues"
+  "categories": [
+    "health_wellbeing"
+  ],
+  "version": "0.2.0"
 }
