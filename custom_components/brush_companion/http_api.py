@@ -19,7 +19,7 @@ Endpoints (all JSON in, JSON out):
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, NoReturn
 
 from aiohttp import web
 
@@ -58,13 +58,24 @@ class BrushApiView(HomeAssistantView):
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
 
+    @staticmethod
+    def _reject(text: str) -> NoReturn:
+        """Answer a bad pairing token.
+
+        Deliberately 403, not 401: Home Assistant's IP-ban middleware counts
+        every HTTPUnauthorized raised from a view as a failed login and bans
+        the client IP after login_attempts_threshold hits. A stale pairing
+        token in the app must not lock the user out of Home Assistant.
+        """
+        raise web.HTTPForbidden(text=text)
+
     def _entry(self, request: web.Request) -> Any | None:
         token = request.headers.get(HEADER_TOKEN)
         if not token:
-            raise web.HTTPUnauthorized(text="missing token")
+            self._reject("missing token")
         entry = _find_entry(self.hass, token)
         if entry is None:
-            raise web.HTTPUnauthorized(text="unknown token")
+            self._reject("unknown token")
         return entry
 
     async def get(self, request: web.Request, endpoint: str) -> web.Response:
