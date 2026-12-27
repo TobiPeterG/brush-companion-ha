@@ -1,0 +1,67 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Brush Companion",
+        "description": "Fügt eine Zahnbürste hinzu. Gib ihr einen Namen und die Person an, die sie nutzt. Du kannst mehrere anlegen.",
+        "data": {
+          "device_name": "Name der Bürste",
+          "owner": "Person (optional)"
+        }
+      },
+      "pair": {
+        "title": "App koppeln",
+        "description": "Öffne Brush Companion auf dem Handy -> Einstellungen -> Home Assistant -> QR-Code scannen und scanne den Code unten, oder füge diesen Link ein:\n\n{pair_link}\n\nMit diesem Link können nur die Daten dieser Bürste gelesen und geschrieben werden. Halte ihn privat."
+      }
+    },
+    "abort": {
+      "already_configured": "Diese Bürste und Person sind bereits eingerichtet."
+    }
+  },
+  "services": {
+    "ingest_sessions": {
+      "name": "Sitzungen speichern",
+      "description": "Speichert Putzsitzungen, die die Brush-Companion-App sendet."
+    },
+    "get_sessions": {
+      "name": "Sitzungen abrufen",
+      "description": "Liefert alle gespeicherten Putzsitzungen."
+    },
+    "ingest_habits": {
+      "name": "Gewohnheiten speichern",
+      "description": "Speichert tägliche Gewohnheiten, die die App sendet."
+    },
+    "get_habits": {
+      "name": "Gewohnheiten abrufen",
+      "description": "Liefert alle gespeicherten Gewohnheiten."
+    },
+    "ingest_brushheads": {
+      "name": "Bürstenköpfe speichern",
+      "description": "Speichert Bürstenkopfdaten, die die App sendet."
+    },
+    "get_brushheads": {
+      "name": "Bürstenköpfe abrufen",
+      "description": "Liefert alle Bürstenkopfdaten mit berechnetem Verschleiß."
+    },
+    "ingest_battery": {
+      "name": "Akku speichern",
+      "description": "Speichert die neueste Akkumessung, die die Brush-Companion-App sendet."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "brushing_sessions": {
+        "name": "Putzen (Sitzungen)"
+      },
+      "last_session_duration": {
+        "name": "Dauer der letzten Sitzung"
+      },
+      "brush_head_wear": {
+        "name": "Bürstenkopf-Verschleiß"
+      },
+      "battery": {
+        "name": "Akkustand"
+      }
+    }
+  }
+}

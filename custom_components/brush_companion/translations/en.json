@@ -1,0 +1,67 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Brush Companion",
+        "description": "Adds one toothbrush. Give it a name and the person using it. You can add more than one.",
+        "data": {
+          "device_name": "Brush name",
+          "owner": "Owner (optional)"
+        }
+      },
+      "pair": {
+        "title": "Pair the app",
+        "description": "Open Brush Companion on the phone -> Settings -> Home Assistant -> Scan QR code and scan the code below, or paste this link:\n\n{pair_link}\n\nOnly this brush's data can be read and written with this link. Keep it private."
+      }
+    },
+    "abort": {
+      "already_configured": "This brush and owner are already configured."
+    }
+  },
+  "services": {
+    "ingest_sessions": {
+      "name": "Ingest sessions",
+      "description": "Stores brushing sessions sent by the Brush Companion app."
+    },
+    "get_sessions": {
+      "name": "Get sessions",
+      "description": "Returns all stored brushing sessions."
+    },
+    "ingest_habits": {
+      "name": "Ingest habits",
+      "description": "Stores daily habit entries sent by the app."
+    },
+    "get_habits": {
+      "name": "Get habits",
+      "description": "Returns all stored habit entries."
+    },
+    "ingest_brushheads": {
+      "name": "Ingest brush heads",
+      "description": "Stores brush head records sent by the app."
+    },
+    "get_brushheads": {
+      "name": "Get brush heads",
+      "description": "Returns all stored brush head records with derived wear."
+    },
+    "ingest_battery": {
+      "name": "Ingest battery",
+      "description": "Stores the newest battery reading sent by the Brush Companion app."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "brushing_sessions": {
+        "name": "Brushing sessions"
+      },
+      "last_session_duration": {
+        "name": "Last session duration"
+      },
+      "brush_head_wear": {
+        "name": "Brush head wear"
+      },
+      "battery": {
+        "name": "Battery level"
+      }
+    }
+  }
+}

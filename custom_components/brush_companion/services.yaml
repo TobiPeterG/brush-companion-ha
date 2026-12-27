@@ -1,0 +1,59 @@
+ingest_sessions:
+  name: Ingest sessions
+  description: Stores brushing sessions sent by the Brush Companion Android app.
+  fields:
+    sessions:
+      name: Sessions
+      description: List of session objects.
+      required: true
+      selector:
+        object:
+
+get_sessions:
+  name: Get sessions
+  description: Returns all stored brushing sessions.
+  fields: {}
+
+ingest_habits:
+  name: Ingest habits
+  description: Stores daily habit entries (flossing, mouthwash, ...) sent by the app.
+  fields:
+    habits:
+      name: Habits
+      description: List of habit objects (date, habit, done).
+      required: true
+      selector:
+        object:
+
+get_habits:
+  name: Get habits
+  description: Returns all stored habit entries.
+  fields: {}
+
+ingest_brushheads:
+  name: Ingest brush heads
+  description: Stores brush head records (serial, type, usage, limit) sent by the app.
+  fields:
+    brushheads:
+      name: Brush heads
+      description: List of brush head objects.
+      required: true
+      selector:
+        object:
+
+get_brushheads:
+  name: Get brush heads
+  description: Returns all stored brush head records with derived wear.
+  fields: {}
+
+
+ingest_battery:
+  name: Ingest battery
+  description: Stores the newest battery reading sent by the Brush Companion Android app.
+  fields:
+    battery:
+      name: Battery
+      description: Object with level (percent), charging (bool) and at (ISO timestamp).
+      required: true
+      selector:
+        object:
