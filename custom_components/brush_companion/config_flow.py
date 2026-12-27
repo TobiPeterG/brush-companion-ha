@@ -1,4 +1,10 @@
-"""Config flow for Brush Companion: one config entry per toothbrush."""
+"""Config flow for Brush Companion: one config entry per toothbrush.
+
+The config entry is created as soon as the name is submitted, before the
+pairing screen (QR code / link) is shown. That way the integration's HTTP API
+is already live while the user scans the code: the app can connect right away
+without waiting for the user to close the dialog with OK.
+"""
 
 from __future__ import annotations
 
@@ -26,13 +32,27 @@ class BrushCompanionConfigFlow(ConfigFlow, domain=DOMAIN):
         self._token: str = ""
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Ask for the name of the brush."""
+        """Ask for the name of the brush, create the entry and show the pairing code."""
         if user_input is not None:
             self._device_name = user_input["device_name"].strip()
             self._token = secrets.token_urlsafe(32)
             await self.async_set_unique_id(self._unique_id(self._device_name))
             self._abort_if_unique_id_configured()
-            return await self.async_step_pair()
+            link = self._pair_link
+            # Home Assistant renders the create_entry description as Markdown
+            # and allows its <ha-qr-code> element there. Because the entry is
+            # already created at this point, the HTTP API works while this
+            # screen is visible; the Finish/OK button only closes the dialog.
+            qr = f'<ha-qr-code data="{html.escape(link, quote=True)}" scale="5"></ha-qr-code>'
+            return self.async_create_entry(
+                title=self._title,
+                data={
+                    ATTR_DEVICE_NAME: self._device_name,
+                    ATTR_PAIR_TOKEN: self._token,
+                },
+                description="pair",
+                description_placeholders={"pair_link": link, "token": self._token, "qr": qr},
+            )
 
         return self.async_show_form(
             step_id="user",
@@ -41,26 +61,6 @@ class BrushCompanionConfigFlow(ConfigFlow, domain=DOMAIN):
                     vol.Required("device_name"): cv.string,
                 }
             ),
-        )
-
-    async def async_step_pair(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Create the entry and show the pairing link/QR code."""
-        if user_input is not None:
-            return self.async_create_entry(
-                title=self._title,
-                data={
-                    ATTR_DEVICE_NAME: self._device_name,
-                    ATTR_PAIR_TOKEN: self._token,
-                },
-            )
-        link = self._pair_link
-        # Home Assistant renders the step description as Markdown and allows
-        # its <ha-qr-code> element there, so the QR code is part of the
-        # description and needs no extra step.
-        qr = f'<ha-qr-code data="{html.escape(link, quote=True)}" scale="5"></ha-qr-code>'
-        return self.async_show_form(
-            step_id="pair",
-            description_placeholders={"pair_link": link, "token": self._token, "qr": qr},
         )
 
     @staticmethod

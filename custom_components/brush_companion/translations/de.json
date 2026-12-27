@@ -7,11 +7,10 @@
         "data": {
           "device_name": "Name der Bürste"
         }
-      },
-      "pair": {
-        "title": "App koppeln",
-        "description": "Öffne Brush Companion auf dem Handy -> Einstellungen -> Home Assistant -> QR-Code scannen und scanne den Code unten, oder füge diesen Link ein:\n\n{qr}\n\nLink: {pair_link}\n\nMit diesem Link können nur die Daten dieser Bürste gelesen und geschrieben werden. Halte ihn privat."
       }
+    },
+    "create_entry": {
+      "pair": "Öffne Brush Companion auf dem Handy -> Einstellungen -> Home Assistant -> QR-Code scannen und scanne den Code unten, oder füge diesen Link ein:\n\n{qr}\n\nLink: {pair_link}\n\nDie Bürste ist bereits hinzugefügt. Mit diesem Link können nur die Daten dieser Bürste gelesen und geschrieben werden. Halte ihn privat."
     },
     "abort": {
       "already_configured": "Diese Bürste ist bereits eingerichtet."

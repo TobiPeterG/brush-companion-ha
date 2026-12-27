@@ -7,11 +7,10 @@
         "data": {
           "device_name": "Brush name"
         }
-      },
-      "pair": {
-        "title": "Pair the app",
-        "description": "Open Brush Companion on the phone -> Settings -> Home Assistant -> Scan QR code and scan the code below, or paste this link:\n\n{qr}\n\nLink: {pair_link}\n\nOnly this brush's data can be read and written with this link. Keep it private."
       }
+    },
+    "create_entry": {
+      "pair": "Open Brush Companion on the phone -> Settings -> Home Assistant -> Scan QR code and scan the code below, or paste this link:\n\n{qr}\n\nLink: {pair_link}\n\nThe brush is already added. Only its data can be read and written with this link. Keep it private."
     },
     "abort": {
       "already_configured": "This brush is already configured."

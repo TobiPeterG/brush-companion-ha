@@ -19,7 +19,7 @@ Once the repository is in the catalog: HACS/Marketplace -> Integrations -> searc
 ## Setup
 
 1. Add the integration. Give the brush a name. You can add one entry per brush.
-2. The integration shows a pairing link and a QR code: `brush-companion://pair?v=1&url=...&token=...`.
+2. As soon as the name is submitted the config entry exists and its HTTP API is live; Home Assistant then shows the pairing link and a QR code: `brush-companion://pair?v=1&url=...&token=...`. The app can connect while this screen is still open, and the Finish/OK button only closes the dialog.
 3. In the app: Settings -> Home Assistant -> Scan QR code, or paste the link. The app then runs a full sync in both directions: it pushes all local sessions, habits, brush heads and the newest battery reading, and merges what Home Assistant already had. New sessions, brush head changes, habits and battery readings are pushed automatically afterwards; **Sync now** in the app's Home Assistant settings repeats the full sync at any time.
 
 Alternatively the app accepts a long-lived Home Assistant access token (a JWT) and uses the classic services below with a Bearer token.
