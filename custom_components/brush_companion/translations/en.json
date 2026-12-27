@@ -3,10 +3,9 @@
     "step": {
       "user": {
         "title": "Brush Companion",
-        "description": "Adds one toothbrush. Give it a name and the person using it. You can add more than one.",
+        "description": "Adds one toothbrush. Give it a name. You can add more than one.",
         "data": {
-          "device_name": "Brush name",
-          "owner": "Owner (optional)"
+          "device_name": "Brush name"
         }
       },
       "pair": {
@@ -15,7 +14,7 @@
       }
     },
     "abort": {
-      "already_configured": "This brush and owner are already configured."
+      "already_configured": "This brush is already configured."
     }
   },
   "services": {

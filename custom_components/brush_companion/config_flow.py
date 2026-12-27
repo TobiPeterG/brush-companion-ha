@@ -1,4 +1,4 @@
-"""Config flow for Brush Companion: one config entry per toothbrush owner."""
+"""Config flow for Brush Companion: one config entry per toothbrush."""
 
 from __future__ import annotations
 
@@ -12,26 +12,24 @@ from homeassistant.helpers import config_validation as cv
 
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 
-from .const import ATTR_DEVICE_NAME, ATTR_OWNER, ATTR_PAIR_TOKEN, DOMAIN, PAIR_LINK_SCHEME, PAIR_LINK_VERSION
+from .const import ATTR_DEVICE_NAME, ATTR_PAIR_TOKEN, DOMAIN, PAIR_LINK_SCHEME, PAIR_LINK_VERSION
 
 
 class BrushCompanionConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Add one toothbrush/owner to Home Assistant and show its pairing link."""
+    """Add one toothbrush to Home Assistant and show its pairing link."""
 
     VERSION = 2
 
     def __init__(self) -> None:
         self._device_name: str = ""
-        self._owner: str = ""
         self._token: str = ""
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Ask for the name of the brush and the person using it."""
+        """Ask for the name of the brush."""
         if user_input is not None:
             self._device_name = user_input["device_name"].strip()
-            self._owner = user_input.get("owner", "").strip()
             self._token = secrets.token_urlsafe(32)
-            await self.async_set_unique_id(self._unique_id(self._device_name, self._owner))
+            await self.async_set_unique_id(self._unique_id(self._device_name))
             self._abort_if_unique_id_configured()
             return await self.async_step_pair()
 
@@ -40,7 +38,6 @@ class BrushCompanionConfigFlow(ConfigFlow, domain=DOMAIN):
             data_schema=vol.Schema(
                 {
                     vol.Required("device_name"): cv.string,
-                    vol.Optional("owner", default=""): cv.string,
                 }
             ),
         )
@@ -52,7 +49,6 @@ class BrushCompanionConfigFlow(ConfigFlow, domain=DOMAIN):
                 title=self._title,
                 data={
                     ATTR_DEVICE_NAME: self._device_name,
-                    ATTR_OWNER: self._owner,
                     ATTR_PAIR_TOKEN: self._token,
                 },
             )
@@ -62,12 +58,12 @@ class BrushCompanionConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     @staticmethod
-    def _unique_id(device_name: str, owner: str) -> str:
-        return f"{device_name.lower()}|{owner.lower()}"
+    def _unique_id(device_name: str) -> str:
+        return device_name.lower()
 
     @property
     def _title(self) -> str:
-        return f"{self._device_name} ({self._owner})" if self._owner else self._device_name
+        return self._device_name
 
     def _base_url(self) -> str:
         try:

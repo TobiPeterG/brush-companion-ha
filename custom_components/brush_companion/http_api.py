@@ -26,7 +26,7 @@ from aiohttp import web
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.http import HomeAssistantView
 
-from .const import API_BASE, ATTR_BATTERY, ATTR_BRUSHHEADS, ATTR_DEVICE_NAME, ATTR_HABITS, ATTR_OWNER, ATTR_PAIR_TOKEN, ATTR_SESSIONS, HEADER_TOKEN
+from .const import API_BASE, ATTR_BATTERY, ATTR_BRUSHHEADS, ATTR_DEVICE_NAME, ATTR_HABITS, ATTR_PAIR_TOKEN, ATTR_SESSIONS, HEADER_TOKEN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -85,7 +85,6 @@ class BrushApiView(HomeAssistantView):
                 {
                     "ok": True,
                     "name": entry.data.get(ATTR_DEVICE_NAME),
-                    "owner": entry.data.get(ATTR_OWNER),
                 }
             )
         raise web.HTTPNotFound()

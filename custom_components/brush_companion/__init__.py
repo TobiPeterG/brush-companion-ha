@@ -1,6 +1,6 @@
 """Brush Companion integration.
 
-One config entry per toothbrush owner. Each entry stores its own sessions,
+One config entry per toothbrush. Each entry stores its own sessions,
 brush head records and habit entries and has its own pairing token that the
 Android app uses to push and pull data over a small HTTP API
 (`/api/brush_companion`) without needing a Home Assistant long-lived token.
@@ -27,7 +27,6 @@ from .const import (
     ATTR_BRUSHHEADS,
     ATTR_DEVICE_NAME,
     ATTR_HABITS,
-    ATTR_OWNER,
     ATTR_PAIR_TOKEN,
     ATTR_SESSIONS,
     DOMAIN,
@@ -121,7 +120,7 @@ def _normalize_session(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 class BrushCompanionData:
-    """Stored sessions, brush heads and habits of one owner."""
+    """Stored sessions, brush heads and habits of one toothbrush."""
 
     def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
         self._store: Store = Store(hass, STORAGE_VERSION, f"brush_companion_data_{entry_id}")
@@ -271,7 +270,6 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
         new_data = dict(entry.data or {})
         new_data.setdefault(ATTR_DEVICE_NAME, "Toothbrush")
-        new_data.setdefault(ATTR_OWNER, "")
         new_data.setdefault(ATTR_PAIR_TOKEN, secrets.token_urlsafe(32))
         hass.config_entries.async_update_entry(entry, data=new_data, version=2)
     return True

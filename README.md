@@ -18,7 +18,7 @@ Once the repository is in the catalog: HACS/Marketplace -> Integrations -> searc
 
 ## Setup
 
-1. Add the integration. Give the brush a name and optionally the person using it. You can add one entry per brush or person.
+1. Add the integration. Give the brush a name. You can add one entry per brush.
 2. The integration shows a pairing link and a QR code: `brush-companion://pair?v=1&url=...&token=...`.
 3. In the app: Settings -> Home Assistant -> Scan QR code, or paste the link. The app then imports existing data from Home Assistant and pushes new sessions, brush head changes, habits and battery readings automatically.
 

@@ -20,7 +20,6 @@ ATTR_BATTERY = "battery"
 # Per-entry data keys
 ATTR_PAIR_TOKEN = "pair_token"
 ATTR_DEVICE_NAME = "device_name"
-ATTR_OWNER = "owner"
 
 # HTTP API (used by the app instead of a long-lived token)
 API_BASE = f"/api/{DOMAIN}"

@@ -3,10 +3,9 @@
     "step": {
       "user": {
         "title": "Brush Companion",
-        "description": "Fügt eine Zahnbürste hinzu. Gib ihr einen Namen und die Person an, die sie nutzt. Du kannst mehrere anlegen.",
+        "description": "Fügt eine Zahnbürste hinzu. Gib ihr einen Namen. Du kannst mehrere anlegen.",
         "data": {
-          "device_name": "Name der Bürste",
-          "owner": "Person (optional)"
+          "device_name": "Name der Bürste"
         }
       },
       "pair": {
@@ -15,7 +14,7 @@
       }
     },
     "abort": {
-      "already_configured": "Diese Bürste und Person sind bereits eingerichtet."
+      "already_configured": "Diese Bürste ist bereits eingerichtet."
     }
   },
   "services": {
