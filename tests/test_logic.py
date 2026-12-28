@@ -58,6 +58,15 @@ class NormalizeSessionTest(unittest.TestCase):
         with self.assertRaises(KeyError):
             logic.normalize_session({"started_at": "x", "duration": 1})
 
+    def test_missing_started_at_is_rejected_not_stored_as_none(self) -> None:
+        # "None" sorted above every ISO date and became the HA "last session".
+        for raw in ({"key": "k", "duration": 60},
+                    {"key": "k", "started_at": None, "duration": 60},
+                    {"key": "k", "started_at": "  ", "duration": 60},
+                    {"key": "k", "started_at": True, "duration": 60}):
+            with self.assertRaises(ValueError):
+                logic.normalize_session(raw)
+
 
 class MergeSessionTest(unittest.TestCase):
     def test_new_key_is_counted_once(self) -> None:
@@ -184,6 +193,21 @@ class WearTest(unittest.TestCase):
 
     def test_unknown_usage_has_no_wear(self) -> None:
         self.assertIsNone(logic.wear_percent({}))
+
+
+class LastSeenSortKeyTest(unittest.TestCase):
+    def test_mixed_missing_and_numeric_last_seen_do_not_raise(self) -> None:
+        heads = [
+            {"serial": "A", "usage_seconds": 100},
+            {"serial": "B", "last_seen": 1_700_000_000},
+            {"serial": "C", "last_seen": "1700000000"},
+            {"serial": "D", "last_seen": "garbage"},
+        ]
+        # The old sort key (``last_seen or ""``) compared float with str and raised.
+        ordered = sorted(heads, key=logic.last_seen_sort_key, reverse=True)
+        self.assertEqual(["B", "C", "A", "D"], [h["serial"] for h in ordered])
+        self.assertIsInstance(logic.last_seen_sort_key({}), float)
+        self.assertEqual(0.0, logic.last_seen_sort_key({"last_seen": True}))
 
 
 if __name__ == "__main__":

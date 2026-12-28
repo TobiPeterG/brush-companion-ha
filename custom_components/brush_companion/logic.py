@@ -19,12 +19,19 @@ def _iso_from_epoch(value: float | int) -> str:
 
 
 def normalize_session(raw: dict[str, Any]) -> dict[str, Any]:
-    """Normalize a session payload to the shape stored in the store."""
+    """Normalize a session payload to the shape stored in the store.
+
+    A session without a usable started_at is rejected (ValueError): the
+    literal string "None" would sort above every real ISO date and become the
+    "last session" of the HA sensors.
+    """
     started = raw.get("started_at")
-    if isinstance(started, (int, float)):
+    if isinstance(started, (int, float)) and not isinstance(started, bool):
         started_iso = _iso_from_epoch(started)
+    elif isinstance(started, str) and started.strip():
+        started_iso = started
     else:
-        started_iso = str(started)
+        raise ValueError(f"missing started_at: {started!r}")
     out: dict[str, Any] = {
         "key": str(raw["key"]),
         "session_id": int(raw.get("session_id") or 0),
@@ -157,3 +164,19 @@ def wear_percent(head: dict[str, Any]) -> float | None:
         return None
     limit = head.get("limit_seconds") or DEFAULT_LIMIT_SECONDS
     return round(min(usage / limit * 100, 100.0), 1)
+
+
+def last_seen_sort_key(head: dict[str, Any]) -> float:
+    """Sort key for brush heads: newest last_seen first, missing/invalid at the end.
+
+    last_seen is optional (a record may come without it) and old records may
+    hold a string, so the key must always be a number: comparing a float with
+    a str raises TypeError and would fail the whole brush-head listing.
+    """
+    value = head.get("last_seen")
+    if isinstance(value, bool):
+        return 0.0
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return 0.0

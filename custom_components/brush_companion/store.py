@@ -101,7 +101,7 @@ class BrushCompanionData:
 
     def brushhead_list(self) -> list[dict[str, Any]]:
         out = [{**head, "wear_percent": logic.wear_percent(head)} for head in self.brushheads.values()]
-        return sorted(out, key=lambda h: h.get("last_seen") or "", reverse=True)
+        return sorted(out, key=logic.last_seen_sort_key, reverse=True)
 
 
 def entries_data(hass: HomeAssistant) -> dict[str, BrushCompanionData]:
@@ -130,7 +130,7 @@ def merged_brushheads(hass: HomeAssistant) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for d in entries_data(hass).values():
         out.extend(d.brushhead_list())
-    return sorted(out, key=lambda h: h.get("last_seen") or "", reverse=True)
+    return sorted(out, key=logic.last_seen_sort_key, reverse=True)
 
 
 def sync_sensors(hass: HomeAssistant) -> None:
