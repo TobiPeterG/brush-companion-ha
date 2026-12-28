@@ -26,28 +26,25 @@ from aiohttp import web
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.http import HomeAssistantView
 
-from .const import API_BASE, ATTR_BATTERY, ATTR_BRUSHHEADS, ATTR_DEVICE_NAME, ATTR_HABITS, ATTR_PAIR_TOKEN, ATTR_SESSIONS, HEADER_TOKEN
+from .const import (
+    API_BASE,
+    ATTR_BATTERY,
+    ATTR_DEVICE_NAME,
+    ATTR_PAIR_TOKEN,
+    DOMAIN,
+    HEADER_TOKEN,
+    LIST_KINDS,
+)
+from .store import BrushCompanionData, entries_data, sync_sensors
 
 _LOGGER = logging.getLogger(__name__)
 
-def _store(hass: HomeAssistant) -> dict[str, Any]:
-    """Per-entry data objects, kept in hass.data so it follows HA's lifecycle."""
-    return {
-        k: v
-        for k, v in hass.data.get("brush_companion", {}).items()
-        if not k.startswith("_")
-    }
-
 
 def _find_entry(hass: HomeAssistant, token: str) -> Any | None:
-    for entry in hass.config_entries.async_entries("brush_companion"):
+    for entry in hass.config_entries.async_entries(DOMAIN):
         if entry.data.get(ATTR_PAIR_TOKEN) == token:
             return entry
     return None
-
-
-def _data_for(hass: HomeAssistant, entry: Any) -> Any | None:
-    return _store(hass).get(entry.entry_id)
 
 
 class BrushApiView(HomeAssistantView):
@@ -78,33 +75,27 @@ class BrushApiView(HomeAssistantView):
             self._reject("unknown token")
         return entry
 
-    async def get(self, request: web.Request, endpoint: str) -> web.Response:
+    def _entry_data(self, request: web.Request) -> tuple[Any, BrushCompanionData]:
         entry = self._entry(request)
-        data = _data_for(self.hass, entry)
+        data = entries_data(self.hass).get(entry.entry_id)
         if data is None:
             raise web.HTTPServiceUnavailable(text="integration not loaded")
+        return entry, data
+
+    async def get(self, request: web.Request, endpoint: str) -> web.Response:
+        entry, data = self._entry_data(request)
         if endpoint == "sessions":
             return web.json_response({"sessions": data.session_list()})
         if endpoint == "habits":
-            return web.json_response(
-                {"habits": sorted(data.habits.values(), key=lambda h: (h["date"], h["habit"]), reverse=True)}
-            )
+            return web.json_response({"habits": data.habit_list()})
         if endpoint == "brushheads":
             return web.json_response({"brushheads": data.brushhead_list()})
         if endpoint == "check":
-            return web.json_response(
-                {
-                    "ok": True,
-                    "name": entry.data.get(ATTR_DEVICE_NAME),
-                }
-            )
+            return web.json_response({"ok": True, "name": entry.data.get(ATTR_DEVICE_NAME)})
         raise web.HTTPNotFound()
 
     async def post(self, request: web.Request, endpoint: str) -> web.Response:
-        entry = self._entry(request)
-        data = _data_for(self.hass, entry)
-        if data is None:
-            raise web.HTTPServiceUnavailable(text="integration not loaded")
+        _, data = self._entry_data(request)
         try:
             body = await request.json()
         except ValueError:
@@ -112,29 +103,13 @@ class BrushApiView(HomeAssistantView):
         if not isinstance(body, dict):
             raise web.HTTPBadRequest(text="json object expected")
 
-        if endpoint == "sessions":
-            items = body.get(ATTR_SESSIONS) or []
+        if endpoint in LIST_KINDS:
+            items = body.get(endpoint) or []
             if not isinstance(items, list):
-                raise web.HTTPBadRequest(text="sessions must be a list")
-            added = data.ingest_sessions(items)
+                raise web.HTTPBadRequest(text=f"{endpoint} must be a list")
+            added = getattr(data, f"ingest_{endpoint}")(items)
             await data.async_save()
-            _refresh_sensors(self.hass)
-            return web.json_response({"added": added})
-        if endpoint == "habits":
-            items = body.get(ATTR_HABITS) or []
-            if not isinstance(items, list):
-                raise web.HTTPBadRequest(text="habits must be a list")
-            added = data.ingest_habits(items)
-            await data.async_save()
-            _refresh_sensors(self.hass)
-            return web.json_response({"added": added})
-        if endpoint == "brushheads":
-            items = body.get(ATTR_BRUSHHEADS) or []
-            if not isinstance(items, list):
-                raise web.HTTPBadRequest(text="brushheads must be a list")
-            added = data.ingest_brushheads(items)
-            await data.async_save()
-            _refresh_sensors(self.hass)
+            sync_sensors(self.hass)
             return web.json_response({"added": added})
         if endpoint == "battery":
             reading = body.get(ATTR_BATTERY)
@@ -143,13 +118,6 @@ class BrushApiView(HomeAssistantView):
             stored = data.ingest_battery(reading)
             if stored:
                 await data.async_save()
-                _refresh_sensors(self.hass)
+                sync_sensors(self.hass)
             return web.json_response({"stored": stored})
         raise web.HTTPNotFound()
-
-
-def _refresh_sensors(hass: HomeAssistant) -> None:
-    """Update the sensor entities after an HTTP push (services do the same)."""
-    from . import sync_sensors  # late import: __init__ imports this module
-
-    sync_sensors(hass)

@@ -2,7 +2,6 @@
 
 DOMAIN = "brush_companion"
 STORAGE_VERSION = 1
-STORAGE_KEY = "brush_companion_data"
 
 SERVICE_INGEST_SESSIONS = "ingest_sessions"
 SERVICE_GET_SESSIONS = "get_sessions"
@@ -16,6 +15,9 @@ ATTR_SESSIONS = "sessions"
 ATTR_HABITS = "habits"
 ATTR_BRUSHHEADS = "brushheads"
 ATTR_BATTERY = "battery"
+
+#: Record kinds the app pushes lists for: endpoint == payload key == data attribute.
+LIST_KINDS = (ATTR_SESSIONS, ATTR_HABITS, ATTR_BRUSHHEADS)
 
 # Per-entry data keys
 ATTR_PAIR_TOKEN = "pair_token"

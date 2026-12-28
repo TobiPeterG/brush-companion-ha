@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
+from .store import SENSORS_KEY
 
 
 async def async_setup_entry(
@@ -22,7 +23,7 @@ async def async_setup_entry(
         BrushHeadSensor(data, entry.entry_id),
         BrushBatterySensor(data, entry.entry_id),
     ]
-    hass.data[DOMAIN].setdefault("_sensors", []).extend(entities)
+    hass.data[DOMAIN].setdefault(SENSORS_KEY, []).extend(entities)
     async_add_entities(entities)
 
 
@@ -33,11 +34,8 @@ class _Base(SensorEntity):
         self._data = data
         self._entry_id = entry_id
 
-    async def async_added_to_hass(self) -> None:
-        await super().async_added_to_hass()
-
     async def async_will_remove_from_hass(self) -> None:
-        sensors = self.hass.data.get(DOMAIN, {}).get("_sensors", [])
+        sensors = self.hass.data.get(DOMAIN, {}).get(SENSORS_KEY, [])
         if self in sensors:
             sensors.remove(self)
 
