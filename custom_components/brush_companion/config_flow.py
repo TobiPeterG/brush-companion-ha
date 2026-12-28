@@ -11,6 +11,7 @@ from __future__ import annotations
 import html
 import secrets
 from typing import Any
+from urllib.parse import quote
 
 import voluptuous as vol
 
@@ -80,8 +81,6 @@ class BrushCompanionConfigFlow(ConfigFlow, domain=DOMAIN):
     @property
     def _pair_link(self) -> str:
         """Link the app reads from the QR code: HA base URL, device name and token."""
-        from urllib.parse import quote
-
         url = quote(self._base_url(), safe="")
         name = quote(self._device_name, safe="")
         token = quote(self._token, safe="")

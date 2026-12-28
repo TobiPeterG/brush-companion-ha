@@ -32,7 +32,6 @@ class _Base(SensorEntity):
 
     def __init__(self, data: Any, entry_id: str) -> None:
         self._data = data
-        self._entry_id = entry_id
 
     async def async_will_remove_from_hass(self) -> None:
         sensors = self.hass.data.get(DOMAIN, {}).get(SENSORS_KEY, [])

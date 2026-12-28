@@ -18,7 +18,6 @@ Endpoints (all JSON in, JSON out):
 
 from __future__ import annotations
 
-import logging
 from typing import Any, NoReturn
 
 from aiohttp import web
@@ -36,9 +35,6 @@ from .const import (
     LIST_KINDS,
 )
 from .store import BrushCompanionData, entries_data, sync_sensors
-
-_LOGGER = logging.getLogger(__name__)
-
 
 def _find_entry(hass: HomeAssistant, token: str) -> Any | None:
     for entry in hass.config_entries.async_entries(DOMAIN):

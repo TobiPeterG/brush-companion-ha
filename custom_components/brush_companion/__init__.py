@@ -11,7 +11,6 @@ working and operate on all entries.
 
 from __future__ import annotations
 
-import logging
 import secrets
 from typing import Any
 
@@ -48,8 +47,6 @@ from .store import (
     merged_sessions,
     sync_sensors,
 )
-
-_LOGGER = logging.getLogger(__name__)
 
 SESSION_SCHEMA = vol.Schema(
     {

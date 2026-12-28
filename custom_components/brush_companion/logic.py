@@ -99,13 +99,20 @@ def merge_brushhead(brushheads: dict[str, dict[str, Any]], raw: dict[str, Any]) 
     return added
 
 
+def battery_level(raw: dict[str, Any]) -> int | None:
+    """Charge level of a battery payload, or None when it is malformed."""
+    try:
+        return int(raw["level"])
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 def newer_battery(
     held: dict[str, Any] | None, raw: dict[str, Any]
 ) -> dict[str, Any] | None:
     """The battery reading to store, or None when [raw] is malformed or older."""
-    try:
-        level = int(raw["level"])
-    except (KeyError, TypeError, ValueError):
+    level = battery_level(raw)
+    if level is None:
         return None
     at = raw.get("at")
     if isinstance(at, (int, float)):

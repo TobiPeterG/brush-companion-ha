@@ -148,6 +148,12 @@ class BatteryTest(unittest.TestCase):
         self.assertIsNone(logic.newer_battery(None, {"level": "abc"}))
         self.assertIsNone(logic.newer_battery(None, {}))
 
+    def test_battery_level_accepts_zero_and_rejects_junk(self) -> None:
+        self.assertEqual(0, logic.battery_level({"level": 0}))
+        self.assertEqual(80, logic.battery_level({"level": "80"}))
+        self.assertIsNone(logic.battery_level({"level": "abc"}))
+        self.assertIsNone(logic.battery_level({}))
+
     def test_missing_timestamp_keeps_the_held_one(self) -> None:
         held = {"level": 80, "at": "2026-03-29T07:30:00+00:00"}
         merged = logic.newer_battery(held, {"level": 75})

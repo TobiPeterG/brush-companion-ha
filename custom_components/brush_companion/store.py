@@ -75,7 +75,7 @@ class BrushCompanionData:
         """Store the newest battery observation; returns True when it was newer."""
         merged = logic.newer_battery(self.battery, raw)
         if merged is None:
-            if not isinstance(raw.get("level"), (int, float, str)):
+            if logic.battery_level(raw) is None:
                 _LOGGER.warning("Skipping malformed battery reading %s", raw)
             return False
         self.battery = merged
