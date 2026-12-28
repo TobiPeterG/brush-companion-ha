@@ -53,7 +53,7 @@ class BrushCompanionData:
         for raw in items:
             try:
                 item = logic.normalize_session(raw)
-            except (KeyError, TypeError, ValueError) as err:
+            except (AttributeError, KeyError, TypeError, ValueError) as err:
                 _LOGGER.warning("Skipping malformed session %s: %s", raw, err)
                 continue
             added += logic.merge_session(self.sessions, item)
@@ -64,12 +64,18 @@ class BrushCompanionData:
         for raw in items:
             try:
                 added += logic.merge_habit(self.habits, raw)
-            except (KeyError, TypeError) as err:
+            except (AttributeError, KeyError, TypeError) as err:
                 _LOGGER.warning("Skipping malformed habit %s: %s", raw, err)
         return added
 
     def ingest_brushheads(self, items: list[dict[str, Any]]) -> int:
-        return sum(1 for raw in items if logic.merge_brushhead(self.brushheads, raw))
+        added = 0
+        for raw in items:
+            try:
+                added += 1 if logic.merge_brushhead(self.brushheads, raw) else 0
+            except (AttributeError, KeyError, TypeError, ValueError) as err:
+                _LOGGER.warning("Skipping malformed brush head %s: %s", raw, err)
+        return added
 
     def ingest_battery(self, raw: dict[str, Any]) -> bool:
         """Store the newest battery observation; returns True when it was newer."""

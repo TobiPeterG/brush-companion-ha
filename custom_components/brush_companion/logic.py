@@ -75,6 +75,25 @@ def merge_habit(habits: dict[str, dict[str, Any]], raw: dict[str, Any]) -> bool:
     return added
 
 
+def _int_or_none(value: Any) -> int | None:
+    """Whole number from a payload value, or None when absent or not numeric."""
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _float_or_none(value: Any) -> float | None:
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def merge_brushhead(brushheads: dict[str, dict[str, Any]], raw: dict[str, Any]) -> bool:
     """Merge a brush head record by serial; usage and session count only grow."""
     serial = raw.get("serial")
@@ -82,17 +101,21 @@ def merge_brushhead(brushheads: dict[str, dict[str, Any]], raw: dict[str, Any]) 
         return False
     key = str(serial).upper()
     held = brushheads.get(key) or {}
+    usage = max(
+        filter(None, (held.get("usage_seconds"), _int_or_none(raw.get("usage_seconds")))),
+        default=None,
+    )
     merged = {
         "serial": key,
         "type": raw.get("type") or held.get("type"),
         "kind_family": raw.get("kind_family") or held.get("kind_family"),
-        "limit_seconds": raw.get("limit_seconds") or held.get("limit_seconds"),
-        "usage_seconds": max(
-            filter(None, (held.get("usage_seconds"), raw.get("usage_seconds"))), default=None
+        "limit_seconds": _int_or_none(raw.get("limit_seconds")) or held.get("limit_seconds"),
+        "usage_seconds": usage,
+        "sessions": max(
+            filter(None, (held.get("sessions"), _int_or_none(raw.get("sessions")))), default=None
         ),
-        "sessions": max(filter(None, (held.get("sessions"), raw.get("sessions"))), default=None),
-        "first_seen": held.get("first_seen") or raw.get("first_seen"),
-        "last_seen": raw.get("last_seen") or held.get("last_seen"),
+        "first_seen": held.get("first_seen") or _float_or_none(raw.get("first_seen")),
+        "last_seen": _float_or_none(raw.get("last_seen")) or held.get("last_seen"),
     }
     added = key not in brushheads
     brushheads[key] = merged

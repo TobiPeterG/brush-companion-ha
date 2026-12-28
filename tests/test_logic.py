@@ -125,6 +125,18 @@ class MergeBrushHeadTest(unittest.TestCase):
         logic.merge_brushhead(heads, {"serial": "x", "limit_seconds": 2000})
         self.assertEqual(2000, heads["X"]["limit_seconds"])
 
+    def test_junk_numbers_do_not_break_wear(self) -> None:
+        # A string usage used to be stored as-is and made wear_percent raise.
+        heads: dict = {}
+        logic.merge_brushhead(heads, {"serial": "x", "usage_seconds": "abc", "sessions": "x"})
+        self.assertIsNone(heads["X"]["usage_seconds"])
+        self.assertIsNone(heads["X"]["sessions"])
+        self.assertIsNone(logic.wear_percent(heads["X"]))
+        # Numeric strings are still accepted.
+        logic.merge_brushhead(heads, {"serial": "x", "usage_seconds": "10800"})
+        self.assertEqual(10800, heads["X"]["usage_seconds"])
+        self.assertEqual(50.0, logic.wear_percent(heads["X"]))
+
 
 class BatteryTest(unittest.TestCase):
     def test_newer_reading_is_stored(self) -> None:
