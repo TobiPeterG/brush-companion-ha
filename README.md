@@ -22,6 +22,15 @@ Once the repository is in the catalog: HACS/Marketplace -> Integrations -> searc
 2. As soon as the name is submitted the config entry exists and its HTTP API is live; Home Assistant then shows the pairing link and a QR code: `brush-companion://pair?v=1&url=...&token=...`. The app can connect while this screen is still open, and the Finish/OK button only closes the dialog.
 3. In the app: Settings -> Home Assistant -> Scan QR code, or paste the link. The app then runs a full sync in both directions: it pushes all local sessions, habits, brush heads and the newest battery reading, and merges what Home Assistant already had. New sessions, brush head changes, habits and battery readings are pushed automatically afterwards; **Sync now** in the app's Home Assistant settings repeats the full sync at any time.
 
+### Lost the QR code? Show it again or rotate the token
+
+The pairing token is written into the entry when it is created, and Home Assistant never returns it through its API (a config entry's JSON has no `data`). The entry's **Configure** button opens an options flow with two actions:
+
+- **Show pairing code** shows the same QR code, link and token again.
+- **Rotate pairing token** replaces the token after a confirmation. The old code stops working immediately (the HTTP API reads the token from the entry on every request) and the new QR code is shown; the stored sessions, habits and brush heads stay. The app has to be paired again with the new code.
+
+Without the options flow the token would have to be read from `.storage/core.config_entries` of your Home Assistant configuration (search for `"domain": "brush_companion"`).
+
 Alternatively the app accepts a long-lived Home Assistant access token (a JWT) and uses the classic services below with a Bearer token.
 
 ## Data sent by the app

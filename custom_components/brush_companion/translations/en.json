@@ -10,16 +10,39 @@
       }
     },
     "create_entry": {
-      "pair": "Open Brush Companion on the phone -> Settings -> Home Assistant -> Scan QR code and scan the code below, or paste this link:\n\n{qr}\n\nLink: {pair_link}\n\nThe brush is already added. Only its data can be read and written with this link. Keep it private."
+      "pair": "Open Brush Companion on the phone -> Settings -> Home Assistant -> Scan QR code and scan the code below, or paste this link:\n\n{qr}\n\nLink: {pair_link}\n\nYou can show this code again at any time: Settings → Devices & services → Brush Companion → Configure.\n\nThe brush is already added. Only its data can be read and written with this link. Keep it private."
     },
     "abort": {
       "already_configured": "This brush is already configured."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Brush Companion",
+        "description": "Show the pairing code again, or replace the pairing token.",
+        "menu_options": {
+          "show": "Show pairing code",
+          "rotate": "Rotate pairing token"
+        }
+      },
+      "show": {
+        "title": "Pairing code",
+        "description": "Scan this code in the app (Settings → Home Assistant → Scan QR code), or paste the link:\n\n{qr}\n\nLink: {pair_link}\n\nToken: {token}\n\nAnyone with this code can read and write this brush's data. Keep it private."
+      },
+      "rotate": {
+        "title": "Rotate pairing token",
+        "description": "Creates a new pairing token. The current code stops working immediately: the app must be paired again with the new code.\n\nThe stored sessions, habits and brush heads stay.",
+        "data": {
+          "confirm": "I understand that the app with the old code stops working"
+        }
+      }
+    }
+  },
   "services": {
     "ingest_sessions": {
       "name": "Ingest sessions",
-      "description": "Stores brushing sessions sent by the Brush Companion app."
+      "description": "Stores brushing sessions sent by the Brush Companion Android app."
     },
     "get_sessions": {
       "name": "Get sessions",
@@ -27,15 +50,15 @@
     },
     "ingest_habits": {
       "name": "Ingest habits",
-      "description": "Stores daily habit entries sent by the app."
+      "description": "Stores daily habit entries (flossing, mouthwash, ...) sent by the app."
     },
     "get_habits": {
       "name": "Get habits",
-      "description": "Returns all stored habit entries."
+      "description": "Returns all stored daily habit entries."
     },
     "ingest_brushheads": {
       "name": "Ingest brush heads",
-      "description": "Stores brush head records sent by the app."
+      "description": "Stores brush head records (serial, type, usage, limit) sent by the app."
     },
     "get_brushheads": {
       "name": "Get brush heads",
@@ -43,7 +66,7 @@
     },
     "ingest_battery": {
       "name": "Ingest battery",
-      "description": "Stores the newest battery reading sent by the Brush Companion app."
+      "description": "Stores the newest battery reading sent by the Brush Companion Android app."
     }
   },
   "entity": {
